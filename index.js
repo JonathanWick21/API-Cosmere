@@ -38,6 +38,33 @@ app.get('/api/personajes', async (req, res) => {
   }
 });
 
+app.get('/api/personajes/:id', async (req, res) => {
+  try {
+    const personaje = await Personaje.findOne({ id: req.params.id });
+    if (!personaje) return res.status(404).json({ error: "No encontrado" });
+    res.json(personaje);
+  } catch (error) {
+    res.status(500).json({ error: "Error del servidor" });
+  }
+});
+
+app.post('/api/personajes', async (req, res) => {
+  try {
+    const nuevoPersonaje = new Personaje(req.body);
+    
+    // Si no viene ID del frontend, le asignamos uno basado en el tiempo actual
+    if (!nuevoPersonaje.id) {
+      nuevoPersonaje.id = Date.now();
+    }
+
+    await nuevoPersonaje.save();
+    res.status(201).json(nuevoPersonaje);
+  } catch (error) {
+    console.error("Error al guardar:", error);
+    res.status(400).json({ error: "Error al guardar el personaje" });
+  }
+});
+
 app.post('/api/seed', async (req, res) => {
   const datosIniciales = [
     { id: 1, nombre: "Kaladin", mundo: "Roshar", tipo: "Personaje", habilidad: "Vinculaluz", libro: "El Camino de los Reyes", descripcion: "Líder del Puente Cuatro.", valor: 5000, imagenUrl: "" },
@@ -50,17 +77,6 @@ app.post('/api/seed', async (req, res) => {
     res.json({ mensaje: "Base de datos llenada con éxito" });
   } catch (error) {
     res.status(500).json({ error: "Error al sembrar datos" });
-  }
-});
-
-app.get('/api/personajes/:id', async (req, res) => {
-  try {
-    const personaje = await Personaje.findOne({ id: req.params.id });
-    
-    if (!personaje) return res.status(404).send("No encontrado");
-    res.json(personaje);
-  } catch (error) {
-    res.status(500).send("Error del servidor");
   }
 });
 
