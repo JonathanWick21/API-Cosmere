@@ -53,6 +53,17 @@ app.post('/api/seed', async (req, res) => {
   }
 });
 
+app.get('/api/personajes/:id', async (req, res) => {
+  try {
+    const personaje = await Personaje.findOne({ id: req.params.id });
+    
+    if (!personaje) return res.status(404).send("No encontrado");
+    res.json(personaje);
+  } catch (error) {
+    res.status(500).send("Error del servidor");
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor de los Archivos escuchando en el puerto ${PORT}`);
